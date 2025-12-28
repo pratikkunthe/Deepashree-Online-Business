@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Clear Cart - Debug</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 40px; background: #f5f5f5; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        button { padding: 12px 24px; margin: 10px; background: #667eea; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; }
+        button:hover { background: #5568d3; }
+        pre { background: #f8f9fa; padding: 15px; border-radius: 8px; overflow-x: auto; }
+        .success { color: #059669; font-weight: bold; }
+        .error { color: #dc2626; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛠️ Cart Debug & Clear Tool</h1>
+        
+        <h2>Current Cart Contents:</h2>
+        <div id="cartDisplay">Loading...</div>
+        
+        <h2>Actions:</h2>
+        <button onclick="clearAllCarts()">Clear All Carts (Guest + All Users)</button>
+        <button onclick="clearGuestCart()">Clear Guest Cart Only</button>
+        <button onclick="showAllCarts()">Show All Cart Data</button>
+        <button onclick="location.href='index.html'">← Back to Shop</button>
+        
+        <div id="result"></div>
+    </div>
+    
+    <script>
+        function showCartData() {
+            const keys = Object.keys(localStorage).filter(k => k.startsWith('cart_'));
+            const display = document.getElementById('cartDisplay');
+            
+            if (keys.length === 0) {
+                display.innerHTML = '<p class="error">No carts found</p>';
+                return;
+            }
+            
+            let html = '';
+            keys.forEach(key => {
+                const cart = JSON.parse(localStorage.getItem(key));
+                html += `<h3>${key}</h3>`;
+                html += `<pre>${JSON.stringify(cart, null, 2)}</pre>`;
+            });
+            
+            display.innerHTML = html;
+        }
+        
+        function clearAllCarts() {
+            const keys = Object.keys(localStorage).filter(k => k.startsWith('cart_'));
+            keys.forEach(key => localStorage.removeItem(key));
+            document.getElementById('result').innerHTML = '<p class="success">✅ All carts cleared!</p>';
+            showCartData();
+        }
+        
+        function clearGuestCart() {
+            localStorage.removeItem('cart_guest');
+            document.getElementById('result').innerHTML = '<p class="success">✅ Guest cart cleared!</p>';
+            showCartData();
+        }
+        
+        function showAllCarts() {
+            showCartData();
+        }
+        
+        // Show on load
+        showCartData();
+    </script>
+</body>
+</html>
